@@ -1177,8 +1177,13 @@ course.get('/material/:materialId/download', authMiddleware, async (c) => {
     if (!ObjectId.isValid(materialId)) return c.json({ error: 'Invalid material ID' }, 400);
 
     const db = getDatabase();
+    const instMatch = user.institutionId && ObjectId.isValid(user.institutionId)
+      ? { $in: [user.institutionId.toString(), new ObjectId(user.institutionId)] }
+      : user.institutionId;
+
     const material = await db.collection('course_materials').findOne({
-      _id: new ObjectId(materialId), institutionId: user.institutionId
+      _id: new ObjectId(materialId),
+      ...(instMatch ? { institutionId: instMatch } : {})
     });
     if (!material) return c.json({ error: 'Material not found' }, 404);
 
@@ -1446,8 +1451,15 @@ course.post('/assignment/:assignmentId/submit', authMiddleware, async (c) => {
     if (!assignment) return c.json({ error: 'Assignment not found' }, 404);
 
     // Check deadline
-    if (new Date() > new Date((assignment as any).deadline)) {
-      return c.json({ error: 'Deadline has passed' }, 400);
+    const deadlineDate = new Date((assignment as any).deadline);
+    const now = new Date();
+    if (now > deadlineDate) {
+      const formattedDeadline = deadlineDate.toLocaleString('en-US', {
+        weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+      return c.json({
+        error: `Submission blocked: The submission deadline for "${(assignment as any).title || 'this assignment'}" passed on ${formattedDeadline}. Submissions are no longer accepted.`
+      }, 400);
     }
 
     // Check for existing submission (allow resubmit)

@@ -241,7 +241,14 @@ quiz.post('/:id/start', authMiddleware, async (c) => {
     // Check availability window
     const now = new Date();
     if (q.startDate && now < new Date(q.startDate)) return c.json({ error: 'Quiz has not started yet' }, 400);
-    if (q.endDate && now > new Date(q.endDate)) return c.json({ error: 'Quiz has ended' }, 400);
+    if (q.endDate && now > new Date(q.endDate)) {
+      const formattedEnd = new Date(q.endDate).toLocaleString('en-US', {
+        weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+      return c.json({
+        error: `Submission blocked: The access window for "${q.title || 'this test/exam'}" closed on ${formattedEnd}. Submissions are no longer accepted.`
+      }, 400);
+    }
 
     // Check if already attempted
     const existing = await db.collection('quiz_attempts').findOne({ quizId, studentId: student._id.toString() });

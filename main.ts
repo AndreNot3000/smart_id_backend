@@ -16,6 +16,7 @@ import scheduleRoutes from './src/routes/schedule.routes.js';
 import courseRoutes from './src/routes/course.routes.js';
 import quizRoutes from './src/routes/quiz.routes.js';
 import attendanceRoutes from './src/routes/attendance.routes.js';
+import aiRoutes from './src/routes/ai.routes.js';
 
 // Database
 import { initDatabase } from './src/database/connection.js';
@@ -93,6 +94,7 @@ app.route('/api/schedule', scheduleRoutes);
 app.route('/api/course', courseRoutes);
 app.route('/api/quiz', quizRoutes);
 app.route('/api/attendance', attendanceRoutes);
+app.route('/api/ai', aiRoutes);
 
 // 404 handler
 app.notFound((c) => {

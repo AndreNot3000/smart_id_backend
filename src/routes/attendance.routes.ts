@@ -208,7 +208,21 @@ attendance.post('/sessions', authMiddleware, async (c) => {
       .find({ courseId: new ObjectId(parsed.courseId), status: 'active' })
       .project({ studentId: 1 })
       .toArray();
-    const rosterSnapshot = activeEnrollments.map(e => (e as any).studentId.toString());
+    let rosterSnapshot = activeEnrollments.map(e => (e as any).studentId.toString());
+
+    // Fallback: If no explicit course_enrollments found, include all active students in the course's department
+    if (rosterSnapshot.length === 0 && (course as any).department) {
+      const usersCol = getUsersCollection();
+      const deptStudents = await usersCol
+        .find({
+          institutionId: user.institutionId,
+          userType: 'student',
+          'profile.department': (course as any).department
+        } as any)
+        .project({ _id: 1 })
+        .toArray();
+      rosterSnapshot = deptStudents.map(s => s._id.toString());
+    }
 
     const now = new Date();
     const scheduledAt = parsed.scheduledAt ? new Date(parsed.scheduledAt) : now;

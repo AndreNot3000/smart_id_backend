@@ -272,11 +272,16 @@ qr.post('/scan-attendance', authMiddleware, async (c) => {
       }
       const inRoster = (session.rosterSnapshot || []).includes(studentObjectId.toString());
       if (!inRoster) {
-        return c.json({
-          error: 'Student is not enrolled in this course',
-          notInRoster: true,
-          studentName: `${student.profile.firstName} ${student.profile.lastName}`,
-        }, 409);
+        // Auto-add student to session roster and increment expectedCount so scan succeeds seamlessly
+        session.rosterSnapshot = [...(session.rosterSnapshot || []), studentObjectId.toString()];
+        session.expectedCount = (session.expectedCount || 0) + 1;
+        await sessionsCollection.updateOne(
+          { _id: session._id },
+          {
+            $addToSet: { rosterSnapshot: studentObjectId.toString() },
+            $inc: { expectedCount: 1 }
+          }
+        );
       }
 
       // Determine if the student was already marked. Upsert the presence row

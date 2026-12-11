@@ -551,3 +551,26 @@ export async function sendNewAssignmentEmail(
     console.error(`❌ Failed to send new assignment email to ${email}:`, error.message);
   }
 }
+
+export async function sendAcademicNoticeEmail(email: string, studentName: string, title: string, message: string): Promise<void> {
+  if (!email || !email.includes('@')) return;
+  try {
+    const html = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px; background-color: #ffffff;">
+        <h2 style="color: #4f46e5; margin-bottom: 8px;">🎓 Campus ID — Academic Notice</h2>
+        <p style="color: #334155; font-size: 15px;">Hello <strong>${studentName}</strong>,</p>
+        <div style="background-color: #f8fafc; border-left: 4px solid #6366f1; padding: 16px; margin: 16px 0; border-radius: 8px;">
+          <h4 style="margin: 0 0 8px 0; color: #1e293b; font-size: 16px;">Notice regarding "${title}"</h4>
+          <p style="margin: 0; color: #475569; font-size: 14px; line-height: 1.6;">${message}</p>
+        </div>
+        <p style="color: #64748b; font-size: 13px; line-height: 1.5;">Please log in to your Campus ID Student Dashboard to view course materials, submit pending work, or reach out to your lecturer for guidance.</p>
+        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
+        <p style="color: #94a3b8; font-size: 12px; text-align: center;">Campus ID Academic Support System</p>
+      </div>
+    `;
+    await sendEmail({ to: email, subject: `Academic Support Notice: ${title}`, html });
+    console.log(`✅ Academic support notice email sent to ${email} for ${title}`);
+  } catch (err: any) {
+    console.error(`❌ Failed to send academic support email to ${email}:`, err.message);
+  }
+}

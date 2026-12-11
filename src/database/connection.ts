@@ -17,11 +17,12 @@ function isAtlasUrl(url: string): boolean {
 
 function buildMongoOptions(url: string): MongoClientOptions {
   const options: MongoClientOptions = {
-    maxPoolSize: 10,
-    serverSelectionTimeoutMS: 10000,
-    socketTimeoutMS: 45000,
-    connectTimeoutMS: 10000,
-    family: 4,
+    maxPoolSize: 20,
+    minPoolSize: 2,
+    maxIdleTimeMS: 60000,
+    serverSelectionTimeoutMS: 30000,
+    socketTimeoutMS: 120000,
+    connectTimeoutMS: 30000,
     retryWrites: true,
     w: 'majority',
   };
